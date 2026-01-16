@@ -1,0 +1,50 @@
+{
+  "project_name": "CODM_SFAA_Optimizer",
+  "version": "5.0.0",
+  "purpose": "Static Loadout Optimizer for CODM Street Fighter AA Minigame",
+  "meta_rule": "30-second battle limit. Highest HP wins if time expires. Priority: HP > Sustain > Reflect > DPS.",
+  "architecture": {
+    "type": "SPA (Single Page Application)",
+    "framework": "React 19 (ESM)",
+    "styling": "TailwindCSS",
+    "state_management": "React useState/useMemo",
+    "persistence": "None (Runtime calculation only)"
+  },
+  "data_model": {
+    "source": "Hardcoded CSV strings and JSON objects in index.tsx",
+    "entities": {
+      "Status": { "slots": 1, "role": "Base Stats (HP/Drive)" },
+      "Prizefighters": { "slots": 2, "role": "Weapons (DPS/Crit)" },
+      "CD": { "slots": 3, "role": "Modules (Passive Effects)" }
+    },
+    "attributes": [
+      "tier (S/A/B)",
+      "ep_value (Equipment Power)",
+      "tags (Array of strings for synergy)",
+      "stats (Raw numerical values)"
+    ]
+  },
+  "scoring_engine": {
+    "method": "Weighted Sum with Normalization",
+    "normalization": "Min-Max scaling (0.0 to 1.0) per stat category",
+    "formula": "Sum(NormStat * Weight) + Sum(TagWeights) + SynergyBonus",
+    "synergies": [
+      { "name": "Reflect & Sustain", "condition": "reflect AND (heal OR lifesteal)", "bonus": 1.50 },
+      { "name": "Crit Burst", "condition": "guaranteedcrit AND precision", "bonus": 1.25 },
+      { "name": "Self Damage Penalty", "condition": "selfdamage AND NOT (heal OR lifesteal)", "bonus": -0.80 }
+    ]
+  },
+  "optimizer_logic": {
+    "algorithm": "Heuristic Pruning + Combinatorial Brute Force",
+    "pruning_strategy": "Select top N items per category based on individual score before combining.",
+    "performance": "Time-sliced execution (yield to main thread every 15ms)",
+    "constraints": {
+      "unique_ids": true,
+      "owned_items_only": "Optional (toggleable)"
+    }
+  },
+  "files": {
+    "index.tsx": "Contains ALL logic: Data parsing, UI components, Optimization algorithm, State.",
+    "index.html": "Entry point, library imports."
+  }
+}
